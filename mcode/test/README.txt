@@ -1,0 +1,1 @@
+This folder is for test files only. All test CSVs except the current ingestion test file have been removed for a clean test environment.
