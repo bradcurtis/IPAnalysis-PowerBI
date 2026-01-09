@@ -1,3 +1,12 @@
+// ----------------------------------------------------------------------------------
+// ConnectorServerMissingEntries.dax
+// This DAX script identifies IP address entries that exist in one connector/server
+// but are missing in another, based on the latest export data. It is used to support
+// server-to-server comparison and data quality analysis in Power BI reports. The logic
+// ensures only the most recent data is compared, and outputs detailed metadata for
+// each missing entry, enabling traceability and remediation.
+// ----------------------------------------------------------------------------------
+
 // =============================================
 // File: ConnectorServerMissingEntries.dax
 // Purpose: DAX logic for identifying missing entries between connector/server pairs.
