@@ -9,3 +9,119 @@
 // =============================================
 
 /* Existing code for comparing connector/server pairs and identifying missing entries */
+ConnectorServerMissingEntries = 
+VAR LatestExports =
+    ADDCOLUMNS (
+        SUMMARIZE (
+            'All Normalized IPs',
+            'All Normalized IPs'[Connector],
+            'All Normalized IPs'[Server]
+        ),
+        "LatestExportDate",
+            CALCULATE (
+                MAX ( 'All Normalized IPs'[ExportDate] ),
+                FILTER (
+                    'All Normalized IPs',
+                    'All Normalized IPs'[Connector] = EARLIER ( 'All Normalized IPs'[Connector] ) &&
+                    'All Normalized IPs'[Server] = EARLIER ( 'All Normalized IPs'[Server] )
+                )
+            )
+    )
+
+VAR CombosA =
+    SELECTCOLUMNS (
+        LatestExports,
+        "ConnectorA", [Connector],
+        "ServerA", [Server],
+        "LatestExportDateA", [LatestExportDate]
+    )
+
+VAR CombosB =
+    SELECTCOLUMNS (
+        LatestExports,
+        "ConnectorB", [Connector],
+        "ServerB", [Server],
+        "LatestExportDateB", [LatestExportDate]
+    )
+
+VAR ComboPairs =
+    FILTER (
+        CROSSJOIN ( CombosA, CombosB ),
+        [ConnectorA] = [ConnectorB] && [ServerA] <> [ServerB] && [LatestExportDateA] = [LatestExportDateB]
+    )
+
+RETURN
+    SELECTCOLUMNS (
+        GENERATE (
+            ComboPairs,
+            VAR ThisCombo =
+                FILTER (
+                    'All Normalized IPs',
+                    'All Normalized IPs'[Connector] = [ConnectorA] &&
+                    'All Normalized IPs'[Server] = [ServerA] &&
+                    'All Normalized IPs'[ExportDate] = [LatestExportDateA]
+                )
+            VAR OtherCombo =
+                FILTER (
+                    'All Normalized IPs',
+                    'All Normalized IPs'[Connector] = [ConnectorB] &&
+                    'All Normalized IPs'[Server] = [ServerB] &&
+                    'All Normalized IPs'[ExportDate] = [LatestExportDateB]
+                )
+            RETURN
+                ADDCOLUMNS (
+                    // EXCEPT returns rows in ThisCombo not found in OtherCombo
+                    EXCEPT (
+                        SELECTCOLUMNS (
+                            ThisCombo,
+                            "MissingIP", [IP],
+                            "MissingStartInt", [StartInt],
+                            "MissingEndInt", [EndInt],
+                            "MissingExportDate", [ExportDate],
+                            "MissingSourceFile", [SourceFile],
+                            "MissingSourceFileName", [SourceFileName],
+                            "MissingLineNumber", [LineNumber]
+                        ),
+                        SELECTCOLUMNS (
+                            OtherCombo,
+                            "MissingIP", [IP],
+                            "MissingStartInt", [StartInt],
+                            "MissingEndInt", [EndInt],
+                            "MissingExportDate", [ExportDate],
+                            "MissingSourceFile", [SourceFile],
+                            "MissingSourceFileName", [SourceFileName],
+                            "MissingLineNumber", [LineNumber]
+                        )
+                    ),
+                    // Step 5: Flag if entry exists in OtherCombo (should always be false after EXCEPT)
+                    "ExistsInOtherCombo",
+                        VAR CurrentIP = [MissingIP]
+                        VAR CurrentStartInt = [MissingStartInt]
+                        VAR CurrentEndInt = [MissingEndInt]
+                        RETURN
+                            COUNTROWS (
+                                FILTER (
+                                    OtherCombo,
+                                    [IP] = CurrentIP &&
+                                    [StartInt] = CurrentStartInt &&
+                                    [EndInt] = CurrentEndInt
+                                )
+                            ) > 0,
+                    // Step 6: Add length of missing IP string for reference
+                    "MissingIPLength", LEN([MissingIP])
+                )
+        ),
+        // Step 7: Output columns for reporting
+        "Connector", [ConnectorA],
+        "Server", [ServerA],
+        "OtherServer", [ServerB],
+        "MissingIP", [MissingIP],
+        "MissingStartInt", [MissingStartInt],
+        "MissingEndInt", [MissingEndInt],
+        "MissingExportDate", [MissingExportDate],
+        "MissingSourceFile", [MissingSourceFile],
+        "MissingSourceFileName", [MissingSourceFileName],
+        "MissingLineNumber", [MissingLineNumber],
+        "ExistsInOtherCombo", [ExistsInOtherCombo],
+        "MissingIPLength", [MissingIPLength]
+    )
