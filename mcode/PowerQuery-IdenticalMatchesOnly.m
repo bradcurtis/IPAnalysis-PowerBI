@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-IdenticalMatchesOnly.m
+// Purpose: Outputs only identical matches using sweep-line overlap detection, optimized for Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Uses sweep-line algorithm for overlap detection
+//   - Outputs only identical matches
+//   - Optimized for performance and reporting
+// =============================================
+
 // POWER BI IDENTICAL MATCHES ONLY - OPTIMIZED VERSION
 // Uses sweep-line overlap detection, but outputs only identical matches
 

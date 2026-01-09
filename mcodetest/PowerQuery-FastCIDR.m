@@ -1,3 +1,13 @@
+// =============================================
+// File: PowerQuery-FastCIDR.m
+// Purpose: Fast CIDR parsing using a lookup table for block sizes, for local file testing in Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Uses pre-calculated block sizes for all CIDR prefixes found in data
+//   - Parses and normalizes IP expressions
+//   - Optimized for performance
+// =============================================
+
 // FAST CIDR PARSING WITH LOOKUP TABLE
 // Uses pre-calculated block sizes for all CIDR prefixes found in data
 
@@ -25,6 +35,8 @@ let
     }
   ),
 
+  // StripQuotes: Removes surrounding quotes from text
+  // Handles both single and double quotes
   StripQuotes = (t as nullable text) as nullable text =>
     let
       s = if t = null then null else Text.Trim(t),
@@ -33,6 +45,7 @@ let
     in
       v,
 
+  // IPv4ToInt: Converts an IPv4 address from text to a 32-bit integer
   IPv4ToInt = (ip as text) as number =>
     let
       parts = Text.Split(ip, "."),
@@ -41,6 +54,8 @@ let
     in
       value,
 
+  // ParseExpression: Parses CIDR or IP range expressions and returns record with StartInt and EndInt
+  // Supports CIDR notation, hyphenated ranges, and single IPs
   ParseExpression = (expr as nullable text) as nullable record =>
     let
       cleaned = StripQuotes(expr),

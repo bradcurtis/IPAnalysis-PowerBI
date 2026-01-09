@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-OverlapCount.m
+// Purpose: Counts overlaps per row without expanding all pairs, for local file testing in Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Parses IP expressions and normalizes
+//   - Counts overlaps for each row
+//   - Limits preview rows for performance
+// =============================================
+
 // POWER BI OVERLAP COUNT - LOCAL FILE TEST
 // Counts overlaps per row without expanding all pairs
 

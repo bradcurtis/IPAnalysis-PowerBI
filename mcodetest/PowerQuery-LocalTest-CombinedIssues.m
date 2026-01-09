@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-CombinedIssues.m
+// Purpose: Shows both consecutive singles and overlaps in one report for local file testing in Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Parses and normalizes IP expressions
+//   - Detects consecutive singles and overlaps
+//   - Combines results for comprehensive analysis
+// =============================================
+
 // POWER BI COMBINED ISSUES - LOCAL FILE TEST
 // Shows both consecutive singles and overlaps in one report
 

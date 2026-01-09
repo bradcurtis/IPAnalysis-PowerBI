@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-Optimized-CombinedIssuesV2.m
+// Purpose: Combined overlap and identical detection, compatible with Power BI Service refresh.
+// Date: 2026-01-09
+// Description:
+//   - Loads files from SharePoint
+//   - Parses and normalizes IP expressions
+//   - Detects overlaps and identicals across connectors
+//   - Compatible with Power BI Service refresh
+// =============================================
+
 // POWER QUERY M: Combined Overlap & Identical Detection (Power BI Service Compatible)
 // This version is compatible with Power BI Service refresh (no dynamic data sources)
 let

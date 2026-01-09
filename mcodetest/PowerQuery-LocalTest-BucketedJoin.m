@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-BucketedJoin.m
+// Purpose: Uses bucketed self-join via Table.NestedJoin to reduce pairwise scans for overlaps, for local file testing.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Parses and normalizes IP expressions
+//   - Uses bucketed join for performance
+//   - Reduces pairwise scans for overlap detection
+// =============================================
+
 // POWER BI OPTIMIZED VERSION - LOCAL FILE TEST - BUCKETED JOIN
 // Uses bucketed self-join via Table.NestedJoin to reduce pairwise scans
 

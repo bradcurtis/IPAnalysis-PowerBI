@@ -1,13 +1,25 @@
-// POWER QUERY M: SmallPairs (for Dataflow, matches OverlapAndIdenticalPairs structure)
+// =============================================
+// File: SmallPairs.m
+// Purpose: Extracts small IP ranges (<11 addresses) from AllNormalizedIPs and formats output to match OverlapAndIdenticalPairs structure.
+// Date: 2026-01-09
+// Description:
+//   - Filters only IP ranges (excludes singles and CIDR)
+//   - Calculates range size and selects ranges smaller than 11
+//   - Adds primary columns and sets secondary columns to null
+//   - Adds relation and link columns for documentation and review
+//   - Output columns are ordered to match OverlapAndIdenticalPairs
+// =============================================
+
+// Step 1: Load source table containing normalized IPs
 let
     Source = AllNormalizedIPs,
-    // Only ranges (not singles or CIDR)
+    // Step 2: Filter to only IP ranges (exclude singles and CIDR)
     OnlyRanges = Table.SelectRows(Source, each [StartInt] <> null and [EndInt] <> null and [StartInt] <> [EndInt] and not Text.Contains([IP], "/")),
-    // Calculate range size
+    // Step 3: Calculate the size of each range
     AddRangeSize = Table.AddColumn(OnlyRanges, "RangeSize", each [EndInt] - [StartInt] + 1, Int64.Type),
-    // Filter to small ranges
+    // Step 4: Filter to ranges smaller than 11 addresses
     SmallRanges = Table.SelectRows(AddRangeSize, each [RangeSize] < 11),
-    // Build output columns to match OverlapAndIdenticalPairs
+    // Step 5: Add primary output columns
     AddColumns = Table.AddColumn(SmallRanges, "PrimaryIP", each [IP]),
     AddColumns1 = Table.AddColumn(AddColumns, "Primary_StartInt", each [StartInt]),
     AddColumns2 = Table.AddColumn(AddColumns1, "Primary_EndInt", each [EndInt]),
@@ -17,7 +29,7 @@ let
     AddColumns6 = Table.AddColumn(AddColumns5, "Primary_SourceFile", each [SourceFile]),
     AddColumns7 = Table.AddColumn(AddColumns6, "Primary_SourceFileName", each [SourceFileName]),
     AddColumns8 = Table.AddColumn(AddColumns7, "Primary_LineNumber", each [LineNumber]),
-    // Secondary columns as nulls
+    // Step 6: Add secondary columns as nulls for compatibility
     AddColumns9 = Table.AddColumn(AddColumns8, "SecondaryIP", each null),
     AddColumns10 = Table.AddColumn(AddColumns9, "Secondary_StartInt", each null),
     AddColumns11 = Table.AddColumn(AddColumns10, "Secondary_EndInt", each null),
@@ -27,15 +39,16 @@ let
     AddColumns15 = Table.AddColumn(AddColumns14, "Secondary_SourceFile", each null),
     AddColumns16 = Table.AddColumn(AddColumns15, "Secondary_SourceFileName", each null),
     AddColumns17 = Table.AddColumn(AddColumns16, "Secondary_LineNumber", each null),
-    // Add Relation column
+    // Step 7: Add a 'Relation' column to label as 'SmallRange'
     AddRelation = Table.AddColumn(AddColumns17, "Relation", each "SmallRange"),
-    // Add link columns (optional, to match OverlapAndIdenticalPairs)
+    // Step 8: Generate a link for the primary IP (optional)
     AddPrimaryIP_Link = Table.AddColumn(AddRelation, "PrimaryIP_Link", each 
         let fileUrl = Text.Replace([Primary_SourceFile] & [Primary_SourceFileName], " ", "%20")
         in Text.Replace(fileUrl, "\\", "\\\\")
     ),
+    // Step 9: Set secondary link to null
     AddSecondaryIP_Link = Table.AddColumn(AddPrimaryIP_Link, "SecondaryIP_Link", each null),
-    // Select columns in the same order as OverlapAndIdenticalPairs
+    // Step 10: Select and order columns for output
     Final = Table.SelectColumns(
         AddSecondaryIP_Link,
         {

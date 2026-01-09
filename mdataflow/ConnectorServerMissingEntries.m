@@ -1,6 +1,17 @@
+// =============================================
+// File: ConnectorServerMissingEntries.m
+// Purpose: Finds entries present in one connector/server but missing in another, for comparison.
+// Date: 2026-01-09
+// Description:
+//   - Keeps only latest ExportDate for each Connector/Server
+//   - Adds IPKey for fast comparison
+//   - Creates all possible connector/server pairs (excluding same server)
+//   - Finds missing entries using anti-join
+// =============================================
+
 let
     Source = AllNormalizedIPs,
-    // Only keep the latest ExportDate for each Connector/Server
+    // Step 1: Only keep the latest ExportDate for each Connector/Server
     WithRank = Table.AddColumn(
         Source,
         "Rank",
@@ -14,13 +25,13 @@ let
     LatestOnly = Table.SelectRows(WithRank, each [Rank] = 1),
     Latest = Table.RemoveColumns(LatestOnly, {"Rank"}),
 
-    // Add a key for fast comparison
+    // Step 2: Add a key for fast comparison
     WithKey = Table.AddColumn(Latest, "IPKey", each [IP] & "|" & Text.From([StartInt]) & "|" & Text.From([EndInt]), type text),
 
-    // Get all unique connector/server combos
+    // Step 3: Get all unique connector/server combos
     Combos = Table.Distinct(Table.SelectColumns(WithKey, {"Connector", "Server"})),
 
-    // Create all possible pairs (excluding same server)
+    // Step 4: Create all possible pairs (excluding same server)
     ComboPairs = Table.AddColumn(
         Combos,
         "OtherCombos",
@@ -28,7 +39,7 @@ let
     ),
     ExpandedPairs = Table.ExpandTableColumn(ComboPairs, "OtherCombos", {"Connector", "Server"}, {"OtherConnector", "OtherServer"}),
 
-    // For each pair, find entries in the first combo missing from the second using anti-join
+    // Step 5: For each pair, find entries in the first combo missing from the second using anti-join
     CompareMissing = Table.AddColumn(
         ExpandedPairs,
         "MissingEntries",

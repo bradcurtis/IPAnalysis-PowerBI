@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-ConsecutiveSingles.m
+// Purpose: Shows actual sequences of consecutive single IPs (>= 11) for consolidation, for local file testing.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Parses and normalizes IP expressions
+//   - Detects and reports consecutive single-IP sequences
+//   - Flags blocks for consolidation
+// =============================================
+
 // POWER BI CONSECUTIVE SINGLES DETAIL - LOCAL FILE TEST
 // Shows actual sequences of consecutive single IPs (>= 11) that should be consolidated
 

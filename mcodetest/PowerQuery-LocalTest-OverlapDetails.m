@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-OverlapDetails.m
+// Purpose: Separates identical matches from partial overlaps for local file testing in Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Parses and normalizes IP expressions
+//   - Distinguishes identical matches from partial overlaps
+//   - Produces detailed overlap report
+// =============================================
+
 // POWER BI OVERLAP DETAILS - LOCAL FILE TEST
 // Separates identical matches from partial overlaps
 
@@ -10,6 +21,7 @@ let
   TopN = 2000,                            // Limit preview rows
 
   // ========= HELPERS =========
+  // StripQuotes: Removes surrounding quotes from a string
   StripQuotes = (t as nullable text) as nullable text =>
     let
       s = if t = null then null else Text.Trim(t),
@@ -18,6 +30,7 @@ let
     in
       v,
 
+  // IPv4ToInt: Converts an IPv4 address to a 32-bit integer
   IPv4ToInt = (ip as text) as number =>
     let
       parts = Text.Split(ip, "."),
@@ -26,6 +39,7 @@ let
     in
       value,
 
+  // ParseExpression: Parses IP expression and returns network and broadcast addresses
   ParseExpression = (expr as nullable text) as nullable record =>
     let
       cleaned = StripQuotes(expr),
@@ -59,6 +73,7 @@ let
     in
       result,
 
+  // ParseFileName: Extracts metadata from the export file name
   ParseFileName = (name as text) as record =>
     let
       datePart       = try Text.BeforeDelimiter(name, "-Relay-") otherwise "",
@@ -70,6 +85,7 @@ let
     in
       result,
 
+  // NormalizeCsvTable: Reads, parses, and normalizes a CSV file containing IP ranges
   NormalizeCsvTable = (filePath as text, exportDate as text, server as text, connector as text) as table =>
     let
       Csv          = Csv.Document(File.Contents(filePath), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),

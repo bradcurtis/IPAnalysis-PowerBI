@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-Optimized-CombinedIssues.m
+// Purpose: Combined overlap and identical detection, parameterized for web refresh and flexible source selection.
+// Date: 2026-01-09
+// Description:
+//   - Loads files from SharePoint or local folder
+//   - Parses and normalizes IP expressions
+//   - Detects overlaps and identicals across connectors
+//   - Supports flexible source selection
+// =============================================
+
 // POWER QUERY M: Combined Overlap & Identical Detection
 // This query loads IP range export files from either a local folder or SharePoint, normalizes them, and detects overlaps and identicals across connectors.
 // Configuration is parameterized for web refresh and flexible source selection.
@@ -244,7 +255,7 @@ AddLinks2 = Table.AddColumn(
         let
           fileUrl = if SourceType = "SharePoint"
             then Text.Replace([Secondary_SourceFile] & [Secondary_SourceFileName], " ", "%20")
-            else "file:///" & Text.Replace([Secondary_SourceFile] & [Secondary_SourceFileName], " ", "%20"),
+            else "file:///" & Text.Replace([Secondary_SourceFileName], " ", "%20"),
           fileUrlEscaped = Text.Replace(fileUrl, "\\", "\\\\")
         in
           fileUrlEscaped

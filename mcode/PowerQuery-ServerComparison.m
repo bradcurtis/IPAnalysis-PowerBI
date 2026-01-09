@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-ServerComparison.m
+// Purpose: Compares IP ranges between two servers on a given date, optimized for Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Loads files from local folder or SharePoint
+//   - Parses and normalizes IP expressions
+//   - Compares ranges between two servers
+//   - Optimized for performance and reporting
+// =============================================
+
 // POWER BI SERVER COMPARISON - OPTIMIZED VERSION
 // Compares IP ranges between two servers on a given date
 

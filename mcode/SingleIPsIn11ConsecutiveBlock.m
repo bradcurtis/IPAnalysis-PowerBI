@@ -1,3 +1,14 @@
+// =============================================
+// File: SingleIPsIn11ConsecutiveBlock.m
+// Purpose: Identifies single IPs that are part of a block of 11 or more consecutive addresses.
+// Date: 2026-01-09
+// Description:
+//   - Loads files from local folder
+//   - Parses and normalizes IP expressions
+//   - Detects blocks of consecutive single IPs
+//   - Flags IPs in blocks for consolidation
+// =============================================
+
 // POWER QUERY M: Single IPs in 11-Consecutive Block
 let
     // --- Parameters ---

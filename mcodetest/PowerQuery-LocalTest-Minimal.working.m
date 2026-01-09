@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-Minimal.working.m
+// Purpose: Minimal version for local file testing, filters to one date+server and limits preview rows.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Filters by date and server
+//   - Parses and normalizes IP expressions
+//   - Limits preview rows for speed
+// =============================================
+
 // POWER BI MINIMAL VERSION - LOCAL FILE TEST
 // Reads from local folder, filters to one date+server, parses rows, and limits preview to TopN
 
@@ -10,6 +21,7 @@ let
   TopN = 200,                               // Limit preview rows for speed
 
   // ========= HELPERS =========
+  // StripQuotes: Removes surrounding quotes from a text value
   StripQuotes = (t as nullable text) as nullable text =>
     let
       s = if t = null then null else Text.Trim(t),
@@ -18,6 +30,7 @@ let
     in
       v,
 
+  // IPv4ToInt: Converts an IPv4 address to a 32-bit integer
   IPv4ToInt = (ip as text) as number =>
     let
       parts = Text.Split(ip, "."),
@@ -26,6 +39,7 @@ let
     in
       value,
 
+  // ParseExpression: Parses an IP expression (CIDR, range, or single IP) into start and end integers
   ParseExpression = (expr as nullable text) as nullable record =>
     let
       cleaned = StripQuotes(expr),
@@ -59,6 +73,7 @@ let
     in
       result,
 
+  // ParseFileName: Extracts metadata from the file name
   ParseFileName = (name as text) as record =>
     let
       datePart       = try Text.BeforeDelimiter(name, "-Relay-") otherwise "",
@@ -70,6 +85,7 @@ let
     in
       result,
 
+  // NormalizeCsvTable: Reads and normalizes a CSV file, adding metadata columns
   NormalizeCsvTable = (filePath as text, exportDate as text, server as text, connector as text) as table =>
     let
       Csv          = Csv.Document(File.Contents(filePath), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),

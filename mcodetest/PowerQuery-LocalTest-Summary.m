@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-Summary.m
+// Purpose: Optimized summary of overlap pairs via bucketed self-join, for local file testing in Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Parses and normalizes IP expressions
+//   - Uses bucketed join for performance
+//   - Produces summary counts without expanding all rows
+// =============================================
+
 // POWER BI OPTIMIZED VERSION - LOCAL FILE TEST - SUMMARY ONLY
 // Counts overlap pairs via bucketed self-join without expanding rows
 

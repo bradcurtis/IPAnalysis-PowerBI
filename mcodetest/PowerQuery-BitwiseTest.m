@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-BitwiseTest.m
+// Purpose: Compares bitwise operations results and timing for IP parsing, for local file testing in Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Loads test cases for CIDR blocks
+//   - Implements helper functions for parsing
+//   - Compares Power Query's bitwise approach
+//   - Used for performance and correctness testing
+// =============================================
+
 // POWER QUERY BITWISE TEST
 // Compare bitwise operations results and timing
 

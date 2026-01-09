@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-Optimized-CombinedIssues.setpoint1.m
+// Purpose: Snapshot version with small range logic reintroduced for both Primary and Secondary.
+// Date: 2026-01-09
+// Description:
+//   - Loads files from local folder
+//   - Parses and normalizes IP expressions
+//   - Detects small ranges and overlaps
+//   - Snapshot of working version as of 2025-12-25
+// =============================================
+
 // Setpoint 1: PowerQuery-Optimized-CombinedIssues.m snapshot
 // Date: 2025-12-25
 // Description: Small range logic (dash-ranges only) reintroduced for both Primary and Secondary, with all other logic as in the current working version.

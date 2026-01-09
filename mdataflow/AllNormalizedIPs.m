@@ -1,17 +1,32 @@
-// POWER QUERY M: AllNormalizedIPs (for Dataflow)
-// This query normalizes IPs, ranges, and CIDR into StartInt and EndInt columns
+// =============================================
+// File: AllNormalizedIPs.m
+// Purpose: Normalizes IPs, ranges, and CIDR blocks into StartInt and EndInt columns for analysis.
+// Date: 2026-01-09
+// Description:
+//   - Loads files from SharePoint folder
+//   - Parses IP expressions (single, range, CIDR)
+//   - Extracts metadata from filenames
+//   - Outputs normalized table for downstream queries
+// =============================================
+
+// --- CONFIGURATION PARAMETERS ---
+// Files: SharePoint source for exported connector files
+// FolderPathParam: SharePoint folder path
+// ExportDateParam: Optional filter for export date
+// IPColumnName: Column containing IP expressions
 let
-  // --- CONFIGURATION PARAMETERS ---
   Files = SharePoint.Files("https://fda.sharepoint.com/sites/ODT-EaaS-Team"),
   FolderPathParam = "Shared Documents/Files Exported/Connector Export", // SharePoint folder path
   ExportDateParam = null, // Set to a date string (e.g. "2025-12-17") to filter, or null for all dates
   IPColumnName = "Expression", // Name of the column containing IP expressions in the CSV files
 
   // --- HELPER FUNCTIONS ---
+  // IPv4ToInt: Converts IPv4 string to integer
   IPv4ToInt = (ip as text) as number =>
     let parts = Text.Split(ip, "."), nums = List.Transform(parts, each Number.FromText(_)),
         value = (((nums{0} * 256 + nums{1}) * 256 + nums{2}) * 256 + nums{3})
     in value,
+  // ParseExpression: Parses IP expression into start/end integer
   ParseExpression = (expr as text) as record =>
     if Text.Contains(expr, "/") then
       let parts = Text.Split(expr, "/"), baseIP = parts{0}, prefix = Number.FromText(parts{1}),
@@ -23,6 +38,7 @@ let
       let parts = Text.Split(expr, "-"), s = Text.Trim(parts{0}), e = Text.Trim(parts{1})
       in [StartInt = IPv4ToInt(s), EndInt = IPv4ToInt(e)]
     else [StartInt = IPv4ToInt(expr), EndInt = IPv4ToInt(expr)],
+  // ParseFileName: Extracts metadata from filename
   ParseFileName = (name as text) as record =>
     let
         exportDate = Text.Start(name, 10),
@@ -35,6 +51,7 @@ let
         result = [ExportDate = exportDate, Server = server, Connector = connector]
     in
         if Record.HasFields(result, "ExportDate") and result[ExportDate] <> null and result[ExportDate] <> "" then result else error "ExportDate not found in filename: " & name,
+
   // --- READ & NORMALIZE ---
   FilesFiltered = Table.SelectRows(Files, each Text.Contains([Folder Path], FolderPathParam)),
   Filtered = if ExportDateParam <> null

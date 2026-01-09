@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-Overlaps.m
+// Purpose: Detects overlapping IP ranges using bucketed joins for performance, for local file testing in Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Parses and normalizes IP expressions
+//   - Uses bucketed join to detect overlaps
+//   - Optimized for performance
+// =============================================
+
 // POWER BI OVERLAPS - LOCAL FILE TEST
 // Detects overlapping IP ranges using bucketed joins for performance
 

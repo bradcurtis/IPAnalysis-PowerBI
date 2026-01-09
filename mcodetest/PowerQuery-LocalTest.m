@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest.m
+// Purpose: Optimized version for local file testing, reads from local folder for faster analysis.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Parses and normalizes IP expressions
+//   - Supports flexible source selection
+//   - Optimized for speed and testing
+// =============================================
+
 // POWER BI OPTIMIZED VERSION - LOCAL FILE TEST
 // Reads from local folder instead of SharePoint for faster testing
 

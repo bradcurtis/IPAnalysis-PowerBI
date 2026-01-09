@@ -1,10 +1,23 @@
-// POWER QUERY M: SinglesIn11ConsecutiveBlock (for Dataflow)
-// This query expects AllNormalizedIPs as a dataflow entity in the same workspace
+// =============================================
+// File: SinglesIn11ConsecutiveBlock.m
+// Purpose: Flags single IPs that are part of a block of 11 or more consecutive addresses.
+// Date: 2026-01-09
+// Description:
+//   - Expects AllNormalizedIPs as input
+//   - Identifies single IPs (StartInt = EndInt)
+//   - Groups singles by ExportDate, Server, Connector
+//   - Detects blocks of 11+ consecutive IPs
+//   - Flags IPs that are part of such blocks
+// =============================================
+
 let
-    // Ensure StartInt and EndInt are numbers
+    // Step 1: Ensure StartInt and EndInt are numbers
     Source = Table.TransformColumnTypes(AllNormalizedIPs, {{"StartInt", Int64.Type}, {"EndInt", Int64.Type}}),
+    // Step 2: Filter to only single IPs
     OnlySingles = Table.SelectRows(Source, each [StartInt] = [EndInt] and not Text.Contains([IP], "-") and not Text.Contains([IP], "/")),
+    // Step 3: Group singles by ExportDate, Server, Connector
     GroupedSingles = Table.Group(OnlySingles, {"ExportDate", "Server", "Connector"}, {"Rows", each _, type table}),
+    // Step 4: Mark blocks of 11+ consecutive IPs
     MarkedGroupsSingles = Table.TransformColumns(
         GroupedSingles,
         {"Rows", (tbl) =>
@@ -14,6 +27,7 @@ let
                 intSetTable = Table.FromList(intSet, Splitter.SplitByNothing(), {"Int"}),
                 intSetList = intSetTable[Int],
                 intSetHash = List.Buffer(intSetList),
+                // Find sequence starts
                 FindSequences = List.Generate(
                     ()=> [i=0, seq=null],
                     each [i] < List.Count(intSetHash),
@@ -24,18 +38,22 @@ let
                         in if isStart then n else null
                 ),
                 SequenceStarts = List.RemoveNulls(FindSequences),
+                // Build blocks from starts
                 SequenceBlocks = List.Transform(SequenceStarts, (start) =>
                     let
                         len = List.Count(List.Generate(()=>start, (x)=>List.Contains(intSetHash, x), (x)=>x+1)),
                         block = List.Generate(()=>start, (x)=>List.Contains(intSetHash, x), (x)=>x+1)
                     in [Start=start, Length=len, Block=block]
                 ),
+                // Select blocks of length >= 11
                 LongBlocks = List.Select(SequenceBlocks, each _[Length] >= 11),
                 AllBlockInts = List.Combine(List.Transform(LongBlocks, each _[Block])),
+                // Flag IPs in blocks
                 AddBlockFlag = Table.AddColumn(tbl, "IsIn11ConsecutiveBlock", each List.Contains(AllBlockInts, Number.From([StartInt])), type logical)
             in AddBlockFlag
         }
     ),
+    // Step 5: Combine marked singles
     MarkedSingles = Table.Combine(MarkedGroupsSingles[Rows]),
 
     SinglesIn11ConsecutiveBlock = Table.SelectRows(MarkedSingles, each [IsIn11ConsecutiveBlock] = true),

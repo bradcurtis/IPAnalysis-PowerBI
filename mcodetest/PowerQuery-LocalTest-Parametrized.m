@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-Parametrized.m
+// Purpose: Parametrized local file test for IP analysis in Power BI.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Allows filtering by date and server
+//   - Parses and normalizes IP expressions
+//   - Supports fast testing and analysis
+// =============================================
+
 // POWER BI OPTIMIZED VERSION - LOCAL FILE TEST - PARAMETRIZED
 // Reads from local folder, filtered by date and server for fast testing
 

@@ -1,7 +1,16 @@
-// POWER QUERY M: OverlapAndIdenticalPairs (for Dataflow, small range logic removed)
+// =============================================
+// File: OverlapAndIdenticalPairs.m
+// Purpose: Detects overlapping IP ranges and identical matches across connectors in AllNormalizedIPs.
+// Date: 2026-01-09
+// Description:
+//   - Groups IPs by ExportDate and Server
+//   - Uses sweep-line algorithm for overlap detection
+//   - Identifies identical IP ranges across connectors
+//   - Combines results and formats output
+// =============================================
+
 let
     Source = AllNormalizedIPs,
-
     // --- OVERLAP DETECTION (SWEEP LINE) ---
     Grouped = Table.Group(Source, {"ExportDate", "Server"}, {{"Rows", each _, type table}}),
     WithOverlaps = Table.AddColumn(Grouped, "Overlaps", each let

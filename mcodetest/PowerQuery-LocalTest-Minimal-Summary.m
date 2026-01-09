@@ -1,3 +1,14 @@
+// =============================================
+// File: PowerQuery-LocalTest-Minimal-Summary.m
+// Purpose: Produces per-connector counts and detects consecutive single-IP sequences (>= 11) for local file testing.
+// Date: 2026-01-09
+// Description:
+//   - Loads local export files
+//   - Parses and normalizes IP expressions
+//   - Detects consecutive single-IP blocks
+//   - Produces summary counts
+// =============================================
+
 // POWER BI MINIMAL SUMMARY - LOCAL FILE TEST
 // Produces per-connector counts and detects consecutive single-IP sequences (>= 11)
 
